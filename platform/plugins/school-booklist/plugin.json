@@ -1,0 +1,10 @@
+{
+    "id": "botble-school-booklist",
+    "name": "School Booklist",
+    "namespace": "Botble\\SchoolBooklist\\",
+    "provider": "Botble\\SchoolBooklist\\Providers\\SchoolBooklistServiceProvider",
+    "author": "MyBidhaa",
+    "url": "https://mybidhaa.com",
+    "version": "1.0.0",
+    "description": "Manage school booklists for easy shopping by parents"
+}

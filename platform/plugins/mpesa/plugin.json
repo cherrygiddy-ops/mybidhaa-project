@@ -1,0 +1,9 @@
+{
+    "name": "M-Pesa Payment Gateway",
+    "namespace": "Botble\\Mpesa\\",
+    "provider": "Botble\\Mpesa\\Providers\\MpesaServiceProvider",
+    "author": "MyBidhaa",
+    "url": "https://mybidhaa.com",
+    "version": "1.0.0",
+    "description": "M-Pesa payment gateway integration for Kenya"
+}

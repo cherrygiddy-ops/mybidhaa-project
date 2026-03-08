@@ -1,0 +1,11 @@
+{
+    "id": "botble/expense-calculator",
+    "name": "Expense Calculator",
+    "namespace": "Botble\\ExpenseCalculator\\",
+    "provider": "Botble\\ExpenseCalculator\\Providers\\ExpenseCalculatorServiceProvider",
+    "author": "Tayyab Akmal",
+    "url": "https://www.linkedin.com/in/tayyab-sqa-engineer/",
+    "version": "1.0.0",
+    "description": "Easy-to-use expense management plugin for Botble CMS.",
+    "minimum_core_version": "7.3.0"
+} 

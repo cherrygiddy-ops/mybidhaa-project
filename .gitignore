@@ -1,0 +1,172 @@
+/node_modules
+# Ignore user uploads
+/public/storage
+/public/vendor
+/public/themes
+/public/node_modules
+/storage/*.key
+/vendor
+.DS_Store
+Thumbs.db
+/bower_components
+.env
+.env.backup
+/.idea
+/.vscode
+/.vagrant
+Homestead.json
+Homestead.yaml
+npm-debug.log
+sftp-config.json
+.phpstorm.meta.php
+_ide_helper_models.php
+/storage/app/backup
+/storage/cache_keys.json
+
+__MACOSX
+/.phpintel
+/.php_cs.cache
+
+_ide_helper.php
+yarn.lock
+bun.lockb
+/.sass-cache
+
+resources/docs
+
+.phpunit.result.cache
+/storage/.license
+/storage/fonts
+/storage/framework/*.txt
+/storage/installing
+/storage/installed
+
+/lang/*
+!/lang/en
+
+/log
+
+storage/framework/laravel-excel/
+/.scribe
+/.env.testing
+.phpactor.json
+
+storage/framework/maintenance.php
+
+# Laravel & PHP
+/vendor/
+/node_modules/
+/bootstrap/cache/
+/storage/*.key
+/storage/app/*
+/storage/framework/*
+/storage/logs/*
+.env
+
+# Composer & PHP tools
+.phpunit.result.cache
+composer.lock
+
+# Node.js & Frontend
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# IDE & Editor files
+*.swp
+*.swo
+*.bak
+*.tmp
+*.idea/
+.vscode/
+.DS_Store
+
+# System files
+Thumbs.db
+*.log
+*.cache
+
+# cPanel / Hosting specific
+.ssh/
+.cpanel/
+.backups/
+.trash/
+
+# Ignore all platform plugins for now
+/platform/plugins.notifications_1/
+/platform/*/node_modules/
+/platform/*/storage/
+/platform/*/temp/
+/platform/*/*.log
+# Ignore heavy SVG assets
+/platform/core/icon/resources/svg/
+
+# Ignore secrets and sensitive config in notifications plugin
+platform/plugins/notifications/resources/views/settings/slack.blade.php
+platform/plugins/notifications/resources/views/settings/twilio.blade.php
+
+# Optional: ignore screenshots if you don’t want images in repo
+platform/plugins/notifications/screenshot.png
+
+
+
+# Server configs and sensitive files
+.htaccess
+.user.ini
+php.ini
+public/web.config
+
+# Logs and temp files
+error_log
+t log
+*.log
+temp/
+temp-node/
+
+# Backups and zips
+*.zip
+*.bak
+composer.json.backup
+
+# Credentials and sensitive data
+mpesa_credentials.txt
+setup_mpesa_credentials.php
+
+# Debug/test scripts
+debug_mpesa.php
+enable_mpesa_plugin.php
+fix_mpesa_settings.php
+fix_payment_settings.php
+test_checkout_ajax.php
+test_mpesa.php
+update_composer_autoload.php
+
+# Misc
+MPESA_SETUP_COMPLETE.txt
+
+# Broken snippet files
+= []
+= array_map*
+[] = trim*
+[api,
+cription*
+"found:*
+"Botble\\Ecommerce*
+
+# Ignore broken snippet files accidentally created
+= []
+"Botble\\Ecommerce\\Http\\Controllers\\API,"
+[] = trim*
+[api,
+"found:*
+
+# Ignore invalid or malformed filenames that break Windows checkout
+found: " . implode(', ', $headers) . "n";
+
+# Optional: ignore other auto-generated or temporary files
+*.log
+*.tmp
+*.bak
+
+
