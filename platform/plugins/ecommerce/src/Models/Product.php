@@ -31,6 +31,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Scout\Searchable;
 
 /**
  * @method notOutOfStock()
@@ -38,6 +39,7 @@ use Illuminate\Support\Str;
 class Product extends BaseModel
 {
     use Concerns\ProductPrices;
+    use Searchable;
 
     protected $table = 'ec_products';
 
@@ -77,6 +79,26 @@ class Product extends BaseModel
         'specification_table_id',
     ];
 
+    /**
+     * Define which fields should be indexed in Meilisearch.
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id'          => $this->id,
+            'name'        => $this->name,
+            'description' => $this->description,
+            'sku'         => $this->sku,
+            'price'       => $this->price,
+            'views'       => $this->views()->count(), // numeric
+            'is_featured' => (int) $this->is_featured, // cast to int
+            'brand'       => optional($this->brand)->name,
+            'categories'  => $this->categories->pluck('name')->toArray(),
+            'tags'        => $this->tags->pluck('name')->toArray(),
+            'created_at'  => $this->created_at->timestamp, // numeric timestamp
+        ];
+    }
+
     protected $appends = [
         'original_price',
         'front_sale_price',
@@ -112,7 +134,7 @@ class Product extends BaseModel
         });
 
         static::deleted(function (Product $product): void {
-            $product->variations()->each(fn (ProductVariation $item) => $item->delete());
+            $product->variations()->each(fn(ProductVariation $item) => $item->delete());
             $product->variationInfo()->delete();
             $product->categories()->detach();
             $product->productAttributeSets()->detach();
@@ -330,7 +352,7 @@ class Product extends BaseModel
             $this->loadMissing('crossSales');
 
             return $this->crossSales->filter(
-                fn (Product $product) => ! $product->pivot->is_variant
+                fn(Product $product) => ! $product->pivot->is_variant
             );
         });
     }
@@ -509,7 +531,7 @@ class Product extends BaseModel
     {
         return Attribute::get(function () {
             $taxes = $this->taxes
-                ->where(fn ($item) => ! $item->rules || $item->rules->isEmpty())
+                ->where(fn($item) => ! $item->rules || $item->rules->isEmpty())
                 ->where('status', BaseStatusEnum::PUBLISHED);
 
             if ($taxes->isEmpty() && $defaultTaxRate = get_ecommerce_setting('default_tax_rate')) {
@@ -621,7 +643,7 @@ class Product extends BaseModel
 
     protected function reviewImages(): Attribute
     {
-        return Attribute::get(fn () => $this->reviews->sortByDesc('created_at')->reduce(function ($carry, $item) {
+        return Attribute::get(fn() => $this->reviews->sortByDesc('created_at')->reduce(function ($carry, $item) {
             return array_merge($carry, (array) $item->images);
         }, []));
     }
@@ -647,12 +669,12 @@ class Product extends BaseModel
 
     protected function productFileExternalCount(): Attribute
     {
-        return Attribute::get(fn () => $this->productFiles->filter(fn (ProductFile $file) => $file->is_external_link)->count());
+        return Attribute::get(fn() => $this->productFiles->filter(fn(ProductFile $file) => $file->is_external_link)->count());
     }
 
     protected function productFileInternalCount(): Attribute
     {
-        return Attribute::get(fn () => $this->productFiles->filter(fn (ProductFile $file) => ! $file->is_external_link)->count());
+        return Attribute::get(fn() => $this->productFiles->filter(fn(ProductFile $file) => ! $file->is_external_link)->count());
     }
 
     public function scopeNotOutOfStock(Builder $query): Builder

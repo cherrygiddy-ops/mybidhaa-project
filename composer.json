@@ -34,7 +34,9 @@
         "guzzlehttp/guzzle": "^7.9",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
+        "laravel/scout": "^11.0",
         "laravel/tinker": "^2.10",
+        "meilisearch/meilisearch-php": "^1.16",
         "predis/predis": "^3.0",
         "wikimedia/composer-merge-plugin": "^2.1"
     },
@@ -118,6 +120,7 @@
         "allow-plugins": {
             "composer/package-versions-deprecated": true,
             "pestphp/pest-plugin": true,
+            "php-http/discovery": true,
             "wikimedia/composer-merge-plugin": true
         }
     },
