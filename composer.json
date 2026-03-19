@@ -61,7 +61,9 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Botble\\Mpesa\\": "platform/plugins/mpesa/src"
+            "Botble\\Mpesa\\": "platform/plugins/mpesa/src",
+            "Botble\\Ecommerce\\": "platform/plugins/ecommerce/src"
+
         }
     },
     "autoload-dev": {

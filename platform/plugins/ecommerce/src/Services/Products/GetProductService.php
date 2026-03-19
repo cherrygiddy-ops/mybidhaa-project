@@ -3,18 +3,13 @@
 namespace Botble\Ecommerce\Services\Products;
 
 use Botble\Base\Facades\BaseHelper;
-use Botble\Ecommerce\Facades\EcommerceHelper;
-use Botble\Ecommerce\Repositories\Interfaces\ProductInterface;
+use Botble\Ecommerce\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 class GetProductService
 {
-    public function __construct(protected ProductInterface $productRepository)
-    {
-    }
-
     public function getProduct(
         Request $request,
         $category = null,
@@ -24,128 +19,69 @@ class GetProductService
         array $conditions = []
     ): Collection|LengthAwarePaginator {
         $num = $request->integer('num') ?: $request->integer('per-page') ?: $request->input('per_page');
-        $shows = EcommerceHelper::getShowParams();
 
-        if (! array_key_exists($num, $shows)) {
+        if (! $num) {
             $num = (int) theme_option('number_of_products_per_page', 12);
         }
 
         $keyword = $request->input('q') ?: $request->input('keyword') ?: $request->input('search');
 
-        $queryVar = [
-            'keyword' => BaseHelper::stringify($keyword),
-            'brands' => EcommerceHelper::parseFilterParams($request, 'brands'),
-            'categories' => EcommerceHelper::parseFilterParams($request, 'categories'),
-            'tags' => EcommerceHelper::parseFilterParams($request, 'tags'),
-            'collections' => EcommerceHelper::parseFilterParams($request, 'collections'),
-            'collection' => $request->input('collection'),
-            'attributes' => is_array($request->input('attributes')) ? $request->input('attributes') : [],
-            'max_price' => $request->input('max_price'),
-            'min_price' => $request->input('min_price'),
-            'price_ranges' => (array) $request->input('price_ranges', []),
-            'sort_by' => $request->input('sort-by') ?: $request->input('sort_by'),
-            'num' => $num,
-            'discounted_only' => (bool) $request->input('discounted_only'),
-        ];
+        if ($keyword) {
+            // ✅ Try Meilisearch first
+            $results = Product::search(BaseHelper::stringify($keyword))->paginate($num);
+
+            if ($results->total() > 0) {
+                return $results;
+            }
+        }
+
+        // 🔄 Fallback: normal Eloquent query
+        $query = Product::query()
+            ->with($with)
+            ->withCount($withCount);
 
         if ($category) {
-            $queryVar['categories'] = array_merge($queryVar['categories'], [$category]);
+            $query->where('category_id', $category);
         }
 
         if ($brand) {
-            $queryVar['brands'] = array_merge(($queryVar['brands']), [$brand]);
-        }
-
-        $orderBy = [
-            'ec_products.order' => 'ASC',
-            'ec_products.created_at' => 'DESC',
-        ];
-
-        if (! EcommerceHelper::isReviewEnabled() && in_array($queryVar['sort_by'], ['rating_asc', 'rating_desc'])) {
-            $queryVar['sort_by'] = 'date_desc';
-        }
-
-        $params = array_merge([
-            'paginate' => [
-                'per_page' => $queryVar['num'] ?: 12,
-                'current_paged' => $request->integer('page', 1) ?: 1,
-            ],
-            'with' => array_merge(EcommerceHelper::withProductEagerLoadingRelations(), $with),
-            'withCount' => $withCount,
-        ], EcommerceHelper::withReviewsParams());
-
-        switch ($queryVar['sort_by']) {
-            case 'date_asc':
-                $orderBy = [
-                    'ec_products.created_at' => 'ASC',
-                ];
-
-                break;
-            case 'date_desc':
-                $orderBy = [
-                    'ec_products.created_at' => 'DESC',
-                ];
-
-                break;
-            case 'price_asc':
-                $orderBy = [
-                    'products_with_final_price.final_price' => 'ASC',
-                ];
-
-                break;
-            case 'price_desc':
-                $orderBy = [
-                    'products_with_final_price.final_price' => 'DESC',
-                ];
-
-                break;
-            case 'name_asc':
-                $orderBy = [
-                    'ec_products.name' => 'ASC',
-                ];
-
-                break;
-            case 'name_desc':
-                $orderBy = [
-                    'ec_products.name' => 'DESC',
-                ];
-
-                break;
-            case 'rating_asc':
-                if (EcommerceHelper::isReviewEnabled()) {
-                    $orderBy = [
-                        'reviews_avg' => 'ASC',
-                    ];
-                }
-
-                break;
-            case 'rating_desc':
-                if (EcommerceHelper::isReviewEnabled()) {
-                    $orderBy = [
-                        'reviews_avg' => 'DESC',
-                    ];
-                }
-
-                break;
+            $query->where('brand_id', $brand);
         }
 
         if (! empty($conditions)) {
-            $params['condition'] = $conditions;
+            $query->where($conditions);
         }
 
-        return $this->productRepository->filterProducts([
-            'keyword' => $queryVar['keyword'],
-            'min_price' => $queryVar['min_price'],
-            'max_price' => $queryVar['max_price'],
-            'price_ranges' => array_values($queryVar['price_ranges']),
-            'categories' => $queryVar['categories'],
-            'tags' => $queryVar['tags'],
-            'collections' => $queryVar['collections'],
-            'collection' => $queryVar['collection'],
-            'brands' => $queryVar['brands'],
-            'attributes' => $queryVar['attributes'],
-            'order_by' => $orderBy,
-            'discounted_only' => $queryVar['discounted_only'],
-        ], $params);
+        // 📌 Filtering
+        $filters = [];
+        if ($category) {
+            $filters[] = 'category_id = ' . (int) $category;
+        }
+        if ($brand) {
+            $filters[] = 'brand_id = ' . (int) $brand;
+        }
+        if ($request->filled('status')) {
+            $filters[] = 'status = ' . (int) $request->input('status');
+        }
+        if ($request->filled('is_featured')) {
+            $filters[] = 'is_featured = ' . (int) $request->input('is_featured');
+        }
+
+        if (! empty($filters)) {
+            $query->whereRaw(implode(' AND ', $filters));
+        }
+
+        // 📌 Sorting
+        $sortBy = $request->input('sort_by', 'created_at'); // default field
+        $sortDir = $request->input('sort_dir', 'desc');     // default direction
+
+        $allowedSorts = ['created_at', 'price', 'name', 'updated_at'];
+        $allowedDirs  = ['asc', 'desc'];
+
+        if (in_array($sortBy, $allowedSorts) && in_array(strtolower($sortDir), $allowedDirs)) {
+            $query->orderBy($sortBy, $sortDir);
+        }
+
+        return $query->paginate($num);
     }
 }

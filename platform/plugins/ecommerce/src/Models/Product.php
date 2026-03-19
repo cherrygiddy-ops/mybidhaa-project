@@ -93,7 +93,7 @@ class Product extends BaseModel
             'views'       => $this->views()->count(), // numeric
             'is_featured' => (int) $this->is_featured, // cast to int
             'brand'       => optional($this->brand)->name,
-            'categories'  => $this->categories->pluck('name')->toArray(),
+            'category_id' => $this->category_id,
             'tags'        => $this->tags->pluck('name')->toArray(),
             'created_at'  => $this->created_at->timestamp, // numeric timestamp
         ];
