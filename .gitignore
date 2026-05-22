@@ -168,5 +168,5 @@ found: " . implode(', ', $headers) . "n";
 *.log
 *.tmp
 *.bak
-
+/.env
 
